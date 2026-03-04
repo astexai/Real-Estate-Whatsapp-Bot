@@ -1,36 +1,118 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# Real Estate WhatsApp Bot Backend (Next.js App Router)
 
-## Getting Started
+Production-ready backend for a **Real Estate AI Automation Platform** with:
+- WhatsApp AI chatbot for property inquiries
+- Lead CRM APIs
+- Admin authentication and dashboard analytics
+- Property and media management with Cloudinary
 
-First, run the development server:
+## Stack
+- Next.js (App Router, JavaScript)
+- MongoDB Atlas + Mongoose
+- OpenAI API
+- WhatsApp Cloud API
+- JWT + bcrypt
+- Multer config + Cloudinary uploads
+
+## Environment
+Copy `.env.example` to `.env` and set values:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+cp .env.example .env
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Scripts
+```bash
+npm run dev
+npm run build
+npm run start
+```
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+## Architecture
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```txt
+src/
+  app/api/
+    auth/login
+    auth/register
+    leads
+    leads/[id]
+    properties
+    properties/[id]
+    upload/image
+    upload/video
+    upload/brochure
+    dashboard/stats
+    webhooks/whatsapp
+  config/
+  controllers/
+  lib/
+  middleware/
+  models/
+  services/
+  utils/
+```
 
-## Learn More
+## Key Features
 
-To learn more about Next.js, take a look at the following resources:
+### WhatsApp Chatbot Webhook
+- `POST /api/webhooks/whatsapp`
+  - receives incoming message
+  - parses intent using OpenAI
+  - upserts lead + conversation
+  - finds matching properties
+  - responds to user on WhatsApp with AI reply + property bundles
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- `GET /api/webhooks/whatsapp`
+  - webhook verification for Meta callback
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### Auth
+- `POST /api/auth/register`
+- `POST /api/auth/login`
 
-## Deploy on Vercel
+### Leads CRM
+- `GET /api/leads` (pagination + filters)
+- `POST /api/leads`
+- `GET /api/leads/:id`
+- `PUT /api/leads/:id`
+- `DELETE /api/leads/:id`
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Filters supported on list:
+- `city`
+- `leadStatus`
+- `preferredBHK`
+- `search`
+- `page`
+- `limit`
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### Property APIs
+- `GET /api/properties`
+- `POST /api/properties`
+- `PUT /api/properties/:id`
+- `DELETE /api/properties/:id`
+
+### Upload APIs
+- `POST /api/upload/image`
+- `POST /api/upload/video`
+- `POST /api/upload/brochure`
+
+### Dashboard API
+- `GET /api/dashboard/stats`
+  - total leads
+  - leads by city
+  - leads by interest level
+  - leads by BHK
+  - recent inquiries
+  - conversion rate
+
+## Security & Reliability
+- JWT-protected admin APIs
+- request-level rate limiting (in-memory)
+- standardized API responses
+- centralized error handling wrapper
+- request logging utility
+- pagination and indexed schemas
+
+## Notes
+- Upload endpoints use `request.formData()` and Cloudinary upload streams.
+- `multer` memory storage config is included in `src/lib/multer.js` for extensibility.
